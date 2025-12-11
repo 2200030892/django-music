@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Voice Search Songs</title>
+</head>
+<body>
+    <h1>🎤 Voice Search Your Songs</h1>
+
+    <button id="micButton">🎙 Click to Speak</button>
+    <p id="output">Say a song name...</p>
+
+    <ul id="results"></ul>
+
+    <script>
+        const micButton = document.getElementById('micButton');
+        const output = document.getElementById('output');
+        const resultsList = document.getElementById('results');
+
+        micButton.onclick = () => {
+            const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            recognition.lang = 'en-US';
+            recognition.start();
+
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                output.innerText = `You said: "${transcript}"`;
+                searchSong(transcript);
+            };
+
+            recognition.onerror = function(event) {
+                output.innerText = 'Error occurred in recognition: ' + event.error;
+            };
+        };
+
+        function searchSong(query) {
+            fetch(`/search/?q=${encodeURIComponent(query)}`)
+                .then(response => response.json())
+                .then(data => {
+                    resultsList.innerHTML = '';
+                    if (data.results.length === 0) {
+                        resultsList.innerHTML = '<li>No results found.</li>';
+                    } else {
+                        data.results.forEach(song => {
+                            const li = document.createElement('li');
+                            li.textContent = `${song.title} by ${song.artist}`;
+                            resultsList.appendChild(li);
+                        });
+                    }
+                });
+        }
+    </script>
+</body>
+</html>

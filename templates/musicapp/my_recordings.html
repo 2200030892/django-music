@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div style="max-width: 800px; margin: auto; padding: 20px;">
+    <h2 style="text-align:center; color:#333;">🎙️ My Voice Recordings</h2>
+
+    {% if recordings %}
+        <ul style="list-style: none; padding: 0;">
+            {% for recording in recordings %}
+                <li style="margin-bottom: 20px; padding: 15px; border: 1px solid #ccc; border-radius: 10px; background-color: #f9f9f9;">
+                    <audio controls style="width: 100%;">
+                        <source src="{{ recording.audio_file.url }}" type="audio/wav">
+                        Your browser does not support the audio element.
+                    </audio>
+                    <div style="margin-top: 8px; font-size: 0.9em; color: #666;">
+                        Uploaded on: {{ recording.uploaded_at|date:"M d, Y H:i" }}
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p style="text-align:center; color:#777;">You haven’t uploaded any voice recordings yet.</p>
+    {% endif %}
+
+    <div style="text-align: center; margin-top: 30px;">
+        <a href="{% url 'home' %}" style="text-decoration: none; color: #007bff;">⬅ Back to Home</a>
+    </div>
+</div>
+{% endblock %}
